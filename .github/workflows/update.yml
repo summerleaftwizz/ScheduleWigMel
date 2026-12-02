@@ -1,0 +1,29 @@
+name: Update schedule
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # каждые 30 минут (GitHub может чуть задерживать)
+  workflow_dispatch:          # кнопка «Run workflow» для ручного запуска
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl requests
+      - run: python fetch_schedule.py
+        env:
+          GROUP: "БУХ-25-9"
+          YADISK_PUBLIC_KEY: "https://disk.yandex.ru/d/g3_4Rr1v5k-WDQ"
+      - name: Commit if changed
+        run: |
+          git config user.name "schedule-bot"
+          git config user.email "schedule-bot@users.noreply.github.com"
+          git add docs/schedule.json
+          git diff --cached --quiet || (git commit -m "update schedule" && git push)
