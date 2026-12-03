@@ -2,7 +2,7 @@ name: Update schedule
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # каждые 30 минут (GitHub может чуть задерживать)
+    - cron: "7,37 * * * *"   # дважды в час, не в :00/:30 (там у GitHub очередь и запуски теряются)
   workflow_dispatch:          # кнопка «Run workflow» для ручного запуска
 
 permissions:
@@ -19,7 +19,6 @@ jobs:
       - run: pip install openpyxl requests
       - run: python fetch_schedule.py
         env:
-          GROUP: "БУХ-25-9"
           YADISK_PUBLIC_KEY: "https://disk.yandex.ru/d/g3_4Rr1v5k-WDQ"
       - name: Commit if changed
         run: |
