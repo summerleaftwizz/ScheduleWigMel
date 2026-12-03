@@ -18,7 +18,7 @@ import requests
 
 # ---- настройки -----------------------------------------------------------
 PUBLIC_KEY = os.environ.get("YADISK_PUBLIC_KEY", "https://disk.yandex.ru/d/g3_4Rr1v5k-WDQ")
-GROUP = os.environ.get("GROUP", "1ИСИП-25-9")
+GROUP = os.environ.get("GROUP", "БУХ-25-9")
 OUT = os.environ.get("OUT", "docs/schedule.json")
 TZ = timezone(timedelta(hours=7))  # Кемерово
 FILE_RE = re.compile(r"^studentam[_ -]*(\d{4}-\d{2}-\d{2}).*\.xlsx$", re.I)
@@ -65,9 +65,16 @@ def parse_workbook(source, fallback_date=None, group=GROUP):
     for r in range(1, ws.max_row + 1):
         for c in BLOCK_COLS:
             v = ws.cell(r, c).value
-            if v and norm(v) == target and ws.cell(r, 1).value is None:
+            # допускаем хвост в ячейке, например «1ИСИП-25-9 (заочное)»
+            if v and norm(v).startswith(target) and ws.cell(r, 1).value is None:
                 header = (r, c)
     if header is None:
+        # подсказка для лога: похожие названия, которые есть в файле
+        core = target.lstrip("0123456789")
+        seen = sorted({clean(ws.cell(r, c).value) for r in range(1, ws.max_row + 1)
+                       for c in BLOCK_COLS
+                       if ws.cell(r, c).value and core in norm(ws.cell(r, c).value)})
+        print(f"  группа {group} не найдена; похожие заголовки: {seen}")
         return date, ws.title, None  # группы в этот день нет в файле
 
     r0, base = header
